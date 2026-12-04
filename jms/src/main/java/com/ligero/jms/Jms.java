@@ -55,6 +55,9 @@ public final class Jms implements AutoCloseable {
     /** Message property holding the payload's Java type name, for diagnostics only. */
     public static final String TYPE_PROPERTY = "ligeroType";
 
+    /** Unreadable messages of queue {@code q} are moved to {@code q.DLQ}. */
+    public static final String DEAD_LETTER_SUFFIX = ".DLQ";
+
     private final ConnectionFactory factory;
     private final BodyMapper mapper;
     private final List<Listener<?>> listeners = new ArrayList<>();
@@ -252,9 +255,12 @@ public final class Jms implements AutoCloseable {
             try {
                 payload = decode(message);
             } catch (RuntimeException | JMSException unreadable) {
-                // a message that can never be read would be redelivered forever: drop it, loudly
-                log.error("Discarding unreadable message {} on {}: {}", message.getJMSMessageID(), queue,
-                    unreadable.toString());
+                // redelivering would never help: move it aside, in the same transaction
+                log.error("Moving unreadable message {} on {} to {}: {}", message.getJMSMessageID(), queue,
+                    queue + DEAD_LETTER_SUFFIX, unreadable.toString());
+                try (MessageProducer dead = session.createProducer(session.createQueue(queue + DEAD_LETTER_SUFFIX))) {
+                    dead.send(message);
+                }
                 session.commit();
                 return;
             }

@@ -196,6 +196,34 @@ class RestClientTest {
     }
 
     @Test
+    void defaultHeadersStayWithTheBaseUrl() {
+        RestClient keyed = RestClient.builder().baseUrl(server.baseUrl())
+            .header("Authorization", "Bearer secret").build();
+        assertThat(keyed.get(other.baseUrl() + "/echo-auth").retrieveString()).isEqualTo("null");
+    }
+
+    @Test
+    void aBodyThatStallsTimesOut() throws Exception {
+        try (java.net.ServerSocket socket = new java.net.ServerSocket(0, 1, InetAddress.getLoopbackAddress())) {
+            Thread.ofVirtual().start(() -> {
+                try (java.net.Socket peer = socket.accept()) {
+                    peer.getInputStream().read(new byte[4096]);
+                    peer.getOutputStream().write("HTTP/1.1 200 OK\r\nContent-Length: 10\r\n\r\nab".getBytes());
+                    peer.getOutputStream().flush();
+                    Thread.sleep(5_000);
+                } catch (Exception ignored) {
+                    // the test is over
+                }
+            });
+            RestClient quick = RestClient.builder().timeout(Duration.ofMillis(500)).build();
+            long start = System.nanoTime();
+            assertThatThrownBy(() -> quick.get("http://127.0.0.1:" + socket.getLocalPort() + "/").retrieveString())
+                .isInstanceOf(RestClientException.class).hasMessageContaining("timed out");
+            assertThat(Duration.ofNanos(System.nanoTime() - start)).isLessThan(Duration.ofSeconds(4));
+        }
+    }
+
+    @Test
     void boundsResponsesAndTime() {
         RestClient small = RestClient.builder().baseUrl(server.baseUrl()).maxResponseBytes(100).build();
         assertThatThrownBy(() -> small.get("/big").retrieveString())

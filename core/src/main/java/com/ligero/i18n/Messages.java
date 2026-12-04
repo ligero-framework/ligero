@@ -35,6 +35,8 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class Messages {
 
+    static final int MAX_CACHED_LOCALES = 256;
+
     private final String baseName;
     private final ClassLoader loader;
     private final ConcurrentHashMap<Locale, Optional<ResourceBundle>> bundles = new ConcurrentHashMap<>();
@@ -63,7 +65,7 @@ public final class Messages {
     /** The message for {@code key} in {@code locale}, if any file defines it. */
     public Optional<String> find(Locale locale, String key, Object... args) {
         Objects.requireNonNull(key, "key");
-        Optional<ResourceBundle> bundle = bundles.computeIfAbsent(locale == null ? Locale.ROOT : locale, this::load);
+        Optional<ResourceBundle> bundle = bundleFor(locale == null ? Locale.ROOT : locale);
         if (bundle.isEmpty()) {
             return Optional.empty();
         }
@@ -88,6 +90,26 @@ public final class Messages {
             }
         }
         return key;
+    }
+
+    /**
+     * The locale can come straight from a request header, so the cache is
+     * capped: past the limit a bundle is looked up again instead of stored.
+     */
+    private Optional<ResourceBundle> bundleFor(Locale locale) {
+        Optional<ResourceBundle> cached = bundles.get(locale);
+        if (cached != null) {
+            return cached;
+        }
+        Optional<ResourceBundle> loaded = load(locale);
+        if (bundles.size() < MAX_CACHED_LOCALES) {
+            bundles.putIfAbsent(locale, loaded);
+        }
+        return loaded;
+    }
+
+    int cachedLocales() {
+        return bundles.size();
     }
 
     private Optional<ResourceBundle> load(Locale locale) {

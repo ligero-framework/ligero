@@ -95,7 +95,7 @@ public final class GrpcServer {
             .permitKeepAliveTime(30, TimeUnit.SECONDS)
             .permitKeepAliveWithoutCalls(false);
         List<ServerInterceptor> interceptors = new ArrayList<>(config.interceptors);
-        interceptors.add(new HttpExceptionInterceptor()); // innermost: sees the service's own exceptions
+        interceptors.add(new HttpExceptionInterceptor()); // added last, so it runs outermost and also covers the others' callbacks
         for (ServerServiceDefinition service : config.services) {
             builder.addService(ServerInterceptors.intercept(service, interceptors));
         }

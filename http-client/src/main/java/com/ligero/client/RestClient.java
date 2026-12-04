@@ -22,6 +22,8 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.ServiceLoader;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Calls HTTP APIs from a Ligero application, on the JDK's own
@@ -56,7 +58,9 @@ import java.util.Set;
 public final class RestClient {
 
     private static final Set<Integer> REDIRECTS = Set.of(301, 302, 303, 307, 308);
-    private static final Set<String> CREDENTIAL_HEADERS = Set.of("authorization", "cookie", "proxy-authorization");
+    /** The only headers that follow a redirect to another origin: anything else may be a secret. */
+    private static final Set<String> CROSS_ORIGIN_HEADERS =
+        Set.of("accept", "accept-language", "content-type", "user-agent");
 
     private final URI baseUrl;
     private final HttpClient http;
@@ -208,7 +212,9 @@ public final class RestClient {
         String method = request.method;
         byte[] body = request.body;
         String contentType = request.contentType;
-        Map<String, String> headers = new LinkedHashMap<>(defaultHeaders);
+        // default headers (API keys, tokens) belong to the base URL's origin
+        boolean ownOrigin = baseUrl == null || authority(uri).equals(authority(baseUrl));
+        Map<String, String> headers = new LinkedHashMap<>(ownOrigin ? defaultHeaders : Map.of());
         headers.putAll(request.headers);
         String originalAuthority = authority(uri);
 
@@ -245,12 +251,12 @@ public final class RestClient {
                     body = null;
                 }
                 if (!authority(next).equals(originalAuthority)) {
-                    headers.keySet().removeIf(name -> CREDENTIAL_HEADERS.contains(name.toLowerCase(Locale.ROOT)));
+                    headers.keySet().removeIf(name -> !CROSS_ORIGIN_HEADERS.contains(name.toLowerCase(Locale.ROOT)));
                 }
                 uri = next;
                 continue;
             }
-            byte[] content = read(response, description);
+            byte[] content = read(response, description, request.timeout != null ? request.timeout : timeout);
             return new ClientResponse(description, status, response.headers().map(), content, mapper);
         }
     }
@@ -285,9 +291,20 @@ public final class RestClient {
         }
     }
 
-    private byte[] read(HttpResponse<InputStream> response, String description) {
+    private byte[] read(HttpResponse<InputStream> response, String description, Duration limit) {
         long declared = response.headers().firstValueAsLong("Content-Length").orElse(-1);
+        CompletableFuture<Boolean> expired = new CompletableFuture<>();
         try (InputStream in = response.body()) {
+            // HttpRequest.timeout stops at the headers: close a body that is too slow
+            expired.completeOnTimeout(true, limit.toNanos(), TimeUnit.NANOSECONDS).thenAccept(timedOut -> {
+                if (timedOut) {
+                    try {
+                        in.close();
+                    } catch (IOException ignored) {
+                        // the read below fails either way
+                    }
+                }
+            });
             if (declared > maxResponseBytes) {
                 throw new RestClientException(description + " sent " + declared + " bytes, more than the "
                     + maxResponseBytes + " allowed");
@@ -297,9 +314,16 @@ public final class RestClient {
                 throw new RestClientException(description + " sent more than the " + maxResponseBytes
                     + " bytes allowed");
             }
+            if (expired.getNow(false)) {
+                throw new RestClientException(description + " timed out while reading the response");
+            }
             return content;
         } catch (IOException e) {
-            throw new RestClientException("Reading the response of " + description + " failed", e);
+            throw new RestClientException(expired.getNow(false)
+                ? description + " timed out while reading the response"
+                : "Reading the response of " + description + " failed", e);
+        } finally {
+            expired.complete(false);
         }
     }
 

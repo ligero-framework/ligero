@@ -228,37 +228,47 @@ public final class Kafka implements AutoCloseable {
             properties.put(ConsumerConfig.MAX_POLL_RECORDS_CONFIG, config.maxPollRecords);
             properties.put(ConsumerConfig.ISOLATION_LEVEL_CONFIG, "read_committed");
             properties.putAll(config.properties);
-            try (KafkaConsumer<String, String> created =
-                     new KafkaConsumer<>(properties, new StringDeserializer(), new StringDeserializer())) {
-                consumer = created;
-                created.subscribe(List.of(topic));
-                while (active) {
-                    ConsumerRecords<String, String> records = created.poll(Duration.ofMillis(500));
-                    for (ConsumerRecord<String, String> record : records) {
-                        process(record);
+            long pause = 1_000;
+            while (active) {
+                try (KafkaConsumer<String, String> created =
+                         new KafkaConsumer<>(properties, new StringDeserializer(), new StringDeserializer())) {
+                    consumer = created;
+                    created.subscribe(List.of(topic));
+                    while (active) {
+                        ConsumerRecords<String, String> records = created.poll(Duration.ofMillis(500));
+                        for (ConsumerRecord<String, String> record : records) {
+                            if (!process(record)) {
+                                return; // closing: leave the batch uncommitted so it is read again
+                            }
+                        }
+                        if (!records.isEmpty()) {
+                            created.commitSync();
+                        }
+                        pause = 1_000;
                     }
-                    if (!records.isEmpty()) {
-                        created.commitSync();
+                } catch (WakeupException stopping) {
+                    // close() asked us to stop
+                } catch (RuntimeException e) {
+                    if (active) {
+                        // a failed commit or dead-letter must not end consumption for good
+                        log.error("Kafka consumer of {} failed; restarting in {} ms", topic, pause, e);
+                        sleep(pause);
+                        pause = Math.min(pause * 2, 30_000);
                     }
+                } finally {
+                    consumer = null;
                 }
-            } catch (WakeupException stopping) {
-                // close() asked us to stop
-            } catch (RuntimeException e) {
-                if (active) {
-                    log.error("Kafka consumer of {} stopped", topic, e);
-                }
-            } finally {
-                consumer = null;
             }
         }
 
-        private void process(ConsumerRecord<String, String> record) {
+        /** {@code false} when the listener is closing before the record was dealt with. */
+        private boolean process(ConsumerRecord<String, String> record) {
             T value;
             try {
                 value = decode(record.value());
             } catch (RuntimeException unreadable) {
                 deadLetter(record, unreadable);
-                return;
+                return true;
             }
             Map<String, String> headers = new LinkedHashMap<>();
             for (Header header : record.headers()) {
@@ -271,13 +281,16 @@ public final class Kafka implements AutoCloseable {
             for (int attempt = 1; ; attempt++) {
                 try {
                     handler.accept(consumed);
-                    return;
+                    return true;
                 } catch (RuntimeException failure) {
-                    if (attempt > config.retries || !active) {
+                    if (attempt <= config.retries && !active) {
+                        return false;
+                    }
+                    if (attempt > config.retries) {
                         log.warn("Handler for {} failed on {}-{}@{} after {} attempt(s); dead-lettering it",
                             topic, record.topic(), record.partition(), record.offset(), attempt, failure);
                         deadLetter(record, failure);
-                        return;
+                        return true;
                     }
                     sleep(pause);
                     pause = Math.min(pause * 2, 30_000);

@@ -134,6 +134,15 @@ class JmsTest {
         jms.send("mixed", new OrderPlaced(9, "ed"));
         await(() -> received.size() == 1);
         assertThat(received).containsExactly(new OrderPlaced(9, "ed"));
+
+        // the two unreadable messages are kept, not dropped
+        try (Connection connection = factory.createConnection();
+             Session session = connection.createSession(false, Session.AUTO_ACKNOWLEDGE);
+             var consumer = session.createConsumer(session.createQueue("mixed" + Jms.DEAD_LETTER_SUFFIX))) {
+            connection.start();
+            assertThat(consumer.receive(5_000)).isNotNull();
+            assertThat(consumer.receive(5_000)).isNotNull();
+        }
     }
 
     @Test

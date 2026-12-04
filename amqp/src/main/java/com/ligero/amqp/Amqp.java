@@ -3,6 +3,7 @@ package com.ligero.amqp;
 import com.ligero.Ligero;
 import com.ligero.spi.BodyMapper;
 
+import org.apache.qpid.protonj2.client.Tracker;
 import org.apache.qpid.protonj2.client.Client;
 import org.apache.qpid.protonj2.client.Connection;
 import org.apache.qpid.protonj2.client.ConnectionOptions;
@@ -91,7 +92,11 @@ public final class Amqp implements AutoCloseable {
             for (Map.Entry<String, ?> property : properties.entrySet()) {
                 message.property(property.getKey(), property.getValue());
             }
-            sender(address).send(message).awaitSettlement(config.sendTimeoutMillis, TimeUnit.MILLISECONDS);
+            Tracker tracker = sender(address).send(message)
+                .awaitSettlement(config.sendTimeoutMillis, TimeUnit.MILLISECONDS);
+            if (tracker.remoteState() == null || !tracker.remoteState().isAccepted()) {
+                throw new MessagingException("The broker did not accept the message sent to " + address);
+            }
         } catch (ClientException e) {
             senders.remove(address);
             throw new MessagingException("Could not send to " + address, e);

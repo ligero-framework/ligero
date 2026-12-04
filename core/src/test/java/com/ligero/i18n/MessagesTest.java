@@ -110,4 +110,14 @@ class MessagesTest {
     void needsAtLeastOneLocale() {
         assertThatThrownBy(() -> LocaleMiddleware.builder().build()).isInstanceOf(IllegalStateException.class);
     }
+
+    @org.junit.jupiter.api.Test
+    void theCacheDoesNotGrowWithEveryLocaleAClientMakesUp() {
+        Messages messages = Messages.bundle("no-such-bundle");
+        for (int i = 0; i < Messages.MAX_CACHED_LOCALES * 3; i++) {
+            messages.get(java.util.Locale.forLanguageTag("en-x-v" + i), "key");
+        }
+        org.assertj.core.api.Assertions.assertThat(messages.cachedLocales())
+            .isEqualTo(Messages.MAX_CACHED_LOCALES);
+    }
 }

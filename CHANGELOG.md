@@ -6,6 +6,14 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Hardening of the new features
+
+- `Messages` caches a bounded number of locales.
+- Kafka consumers restart after a failed commit or dead-letter, and leave records uncommitted on shutdown instead of dead-lettering them early.
+- Unreadable JMS messages move to `<queue>.DLQ` instead of being discarded.
+- AMQP `send` fails when the broker does not accept the message.
+- `RestClient` keeps default headers on the base URL's origin, forwards only safe headers across origins, and applies the timeout to the response body.
+
 ### Added
 - **API versioning** (`com.ligero.versioning`): `ApiVersioning` reads the
   requested version from a header, query parameter, path segment or media type
