@@ -80,6 +80,24 @@ you need it, carry nothing you don't.
 | `ligero-metrics-micrometer` | Metrics adapter for Micrometer registries |
 | `ligero-test` | End-to-end testing utilities |
 
+## Running in seconds
+
+With the [Ligero CLI](https://github.com/ligero-framework/ligero-cli#install) installed, plus Java 21 and Gradle:
+
+```bash
+ligero new my-api --package com.example.api
+cd my-api
+gradle run
+```
+
+Then, from another terminal:
+
+```bash
+curl http://localhost:8080/hello/Ana
+```
+
+The server itself starts in a fraction of a second. The first `gradle run` takes longer while dependencies download.
+
 ## Installation
 
 Ligero is published to [Maven Central](https://central.sonatype.com/namespace/com.ligeroframework) under the `com.ligeroframework` group.
