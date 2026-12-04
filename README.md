@@ -82,16 +82,14 @@ you need it, carry nothing you don't.
 
 ## Installation
 
-> **Note:** Ligero is not published to Maven Central yet (planned — see
-> [ROADMAP.md](ROADMAP.md)). Until then, build it locally with
-> `./gradlew publishToMavenLocal` and depend on the snapshot.
+Ligero is published to [Maven Central](https://central.sonatype.com/namespace/com.ligeroframework) under the `com.ligeroframework` group.
 
 ### Gradle
 
 ```groovy
-implementation 'com.ligeroframework:ligero-core:0.2.0-SNAPSHOT'       // API
-runtimeOnly    'com.ligeroframework:ligero-server-jdk:0.2.0-SNAPSHOT' // server engine (SPI)
-runtimeOnly    'com.ligeroframework:ligero-json:0.2.0-SNAPSHOT'       // JSON mapper (SPI, optional)
+implementation 'com.ligeroframework:ligero-core:0.8.0'       // API
+runtimeOnly    'com.ligeroframework:ligero-server-jdk:0.8.0' // server engine (SPI)
+runtimeOnly    'com.ligeroframework:ligero-json:0.8.0'       // JSON mapper (SPI, optional)
 ```
 
 ### Maven
@@ -100,17 +98,17 @@ runtimeOnly    'com.ligeroframework:ligero-json:0.2.0-SNAPSHOT'       // JSON ma
 <dependency>
     <groupId>com.ligeroframework</groupId>
     <artifactId>ligero-core</artifactId>
-    <version>0.2.0-SNAPSHOT</version>
+    <version>0.8.0</version>
 </dependency>
 <dependency>
     <groupId>com.ligeroframework</groupId>
     <artifactId>ligero-server-jdk</artifactId>
-    <version>0.2.0-SNAPSHOT</version>
+    <version>0.8.0</version>
 </dependency>
 <dependency>
     <groupId>com.ligeroframework</groupId>
     <artifactId>ligero-json</artifactId>
-    <version>0.2.0-SNAPSHOT</version>
+    <version>0.8.0</version>
 </dependency>
 ```
 
