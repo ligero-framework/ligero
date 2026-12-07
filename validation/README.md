@@ -7,18 +7,18 @@ violation listed, in one line of route code.
 ## Dependency
 
 `ligero-validation` brings Hibernate Validator and the Jakarta Validation API, so the constraints
-ship with it. The latest release is `0.8.0`.
+ship with it. The latest release is `0.9.0`.
 
 Kotlin DSL:
 
 ```kotlin
-implementation("com.ligeroframework:ligero-validation:0.8.0")
+implementation("com.ligeroframework:ligero-validation:0.9.0")
 ```
 
 Groovy DSL:
 
 ```groovy
-implementation 'com.ligeroframework:ligero-validation:0.8.0'
+implementation 'com.ligeroframework:ligero-validation:0.9.0'
 ```
 
 Maven:
@@ -27,7 +27,7 @@ Maven:
 <dependency>
   <groupId>com.ligeroframework</groupId>
   <artifactId>ligero-validation</artifactId>
-  <version>0.8.0</version>
+  <version>0.9.0</version>
 </dependency>
 ```
 

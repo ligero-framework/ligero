@@ -113,9 +113,9 @@ Ligero is published to [Maven Central](https://central.sonatype.com/namespace/co
 ### Gradle
 
 ```groovy
-implementation 'com.ligeroframework:ligero-core:0.8.0'       // API
-runtimeOnly    'com.ligeroframework:ligero-server-jdk:0.8.0' // server engine (SPI)
-runtimeOnly    'com.ligeroframework:ligero-json:0.8.0'       // JSON mapper (SPI, optional)
+implementation 'com.ligeroframework:ligero-core:0.9.0'       // API
+runtimeOnly    'com.ligeroframework:ligero-server-jdk:0.9.0' // server engine (SPI)
+runtimeOnly    'com.ligeroframework:ligero-json:0.9.0'       // JSON mapper (SPI, optional)
 ```
 
 ### Maven
@@ -124,17 +124,17 @@ runtimeOnly    'com.ligeroframework:ligero-json:0.8.0'       // JSON mapper (SPI
 <dependency>
     <groupId>com.ligeroframework</groupId>
     <artifactId>ligero-core</artifactId>
-    <version>0.8.0</version>
+    <version>0.9.0</version>
 </dependency>
 <dependency>
     <groupId>com.ligeroframework</groupId>
     <artifactId>ligero-server-jdk</artifactId>
-    <version>0.8.0</version>
+    <version>0.9.0</version>
 </dependency>
 <dependency>
     <groupId>com.ligeroframework</groupId>
     <artifactId>ligero-json</artifactId>
-    <version>0.8.0</version>
+    <version>0.9.0</version>
 </dependency>
 ```
 
