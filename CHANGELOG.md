@@ -445,8 +445,7 @@ First release published to Maven Central (`com.ligeroframework:*:0.3.0`).
   (fails on CVSS >= 7) plus a weekly/dispatchable CI workflow.
 
 Execution of the full roadmap (phases 0–4); the only items left open depend
-on external credentials/processes or future milestones — see
-[ROADMAP.md](ROADMAP.md) for per-item status.
+on external credentials/processes or future milestones.
 
 ### Added (second batch — roadmap completion)
 - **JPMS**: `module-info.java` in every published module, with

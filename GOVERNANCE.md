@@ -51,7 +51,7 @@ Maintainers decide the release schedule and version bumping based on:
 - Semantic versioning (MAJOR.MINOR.PATCH)
 - Stability of the codebase
 - Community feedback
-- Roadmap alignment (see [ROADMAP.md](ROADMAP.md))
+- Roadmap alignment (see the Roadmap section of the [README](README.md#roadmap))
 
 ## Conflicts and Escalation
 
@@ -127,6 +127,6 @@ Maintainers are added by consensus (≥2 existing maintainers).
 
 This project values transparency:
 - Design decisions are documented in issues or RFCs
-- Roadmap is public ([ROADMAP.md](ROADMAP.md))
+- Roadmap is public ([README](README.md#roadmap))
 - Rejected proposals are explained
 - Feedback is sought regularly from the community

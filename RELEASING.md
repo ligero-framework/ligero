@@ -32,7 +32,7 @@ Dependencies flow downhill — release in this order:
 ## 0. Prerequisites (one-time)
 
 - A **Central Portal** (Sonatype) account with the `com.ligeroframework` namespace
-  verified — see [MAVEN_CENTRAL_PUBLISHING.md](MAVEN_CENTRAL_PUBLISHING.md).
+  verified — see the [Central Portal publishing guide](https://central.sonatype.org/publish/publish-portal-guide/).
 - A **GPG key** published to a public keyserver.
 - Secrets configured on the `ligero` repo:
   - `MAVEN_USERNAME`, `MAVEN_PASSWORD` (Central Portal token)
