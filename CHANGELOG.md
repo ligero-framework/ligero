@@ -6,6 +6,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.9.0] — 2026-12-06
+
 ### Hardening of the new features
 
 - `Messages` caches a bounded number of locales.
@@ -86,6 +88,12 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
   now compare with the latest Spring Boot (4.2.0, on Spring Framework 7.1 and
   Tomcat 11) instead of 3.4. `perf/run.py --spring-extras` also measures
   Spring Boot 4.2 on virtual threads and Spring Boot 3.5.
+
+### Documentation
+- READMEs for `ligero-openapi` (#88, @Raj-dina005) and `ligero-validation`
+  (#91, @KTH1007).
+- Links to documentation files that do not exist now point to real targets
+  (#92, @KTH1007).
 
 ## [0.8.0] — 2026-11-21
 

@@ -8,7 +8,7 @@ OpenAPI 3.0.3 specification generation and optional Swagger UI serving for Liger
 
 ```groovy
 dependencies {
-    implementation 'com.ligeroframework:ligero-openapi:0.8.1-SNAPSHOT'
+    implementation 'com.ligeroframework:ligero-openapi:0.9.0'
 }
 ```
 
@@ -18,7 +18,7 @@ dependencies {
 <dependency>
     <groupId>com.ligeroframework</groupId>
     <artifactId>ligero-openapi</artifactId>
-    <version>0.8.1-SNAPSHOT</version>
+    <version>0.9.0</version>
 </dependency>
 ```
 
