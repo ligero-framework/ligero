@@ -22,12 +22,12 @@ jobs:
     timeout-minutes: 45
     steps:
       - name: Check out the build under test
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: candidate
 
       - name: Check out the baseline (the PR's target branch)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.event.pull_request.base.sha || 'main' }}
           path: baseline
