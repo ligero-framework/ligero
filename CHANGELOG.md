@@ -6,6 +6,15 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.9.1] — 2026-12-17
+
+### Changed
+
+- Dependency updates: JUnit Jupiter 6.1.3, HikariCP 7.1.0, Micrometer 1.18.0,
+  Expressly 6.0.0 and Jakarta Persistence API 3.2.0.
+- CI actions updated: `actions/checkout` v7, `codecov/codecov-action` v7 and
+  `github/codeql-action` v4.
+
 ## [0.9.0] — 2026-12-06
 
 ### Hardening of the new features
